@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "ytmcp": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "d:/Program Files (x86)/YtMCP",
+        "run",
+        "ytmcp"
+      ]
+    }
+  }
+}
