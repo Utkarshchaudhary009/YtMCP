@@ -11,21 +11,35 @@ from youtubesearchpython import Channel
 from ..middleware.rate_limiter import rate_limiter
 
 
+def get_title_from_runs(title_obj: dict, default: str = 'N/A') -> str:
+    """Safely extract title text from YouTube's nested runs structure."""
+    runs = title_obj.get('runs', [])
+    if runs and len(runs) > 0:
+        return runs[0].get('text', default)
+    return default
+
+
 def extract_channel_id(url_or_id: str) -> str:
     """Extract channel ID from URL or return as-is."""
     if "youtube.com" in url_or_id:
         if "/channel/" in url_or_id:
-            return url_or_id.split("/channel/")[1].split("/")[0].split("?")[0]
+            parts = url_or_id.split("/channel/")
+            if len(parts) > 1:
+                return parts[1].split("/")[0].split("?")[0]
         elif "/@" in url_or_id:
             # Handle at format - scrapetube can handle this
-            return url_or_id.split("/@")[1].split("/")[0].split("?")[0]
+            parts = url_or_id.split("/@")
+            if len(parts) > 1:
+                return parts[1].split("/")[0].split("?")[0]
     return url_or_id
 
 
 def extract_playlist_id(url_or_id: str) -> str:
     """Extract playlist ID from URL or return as-is."""
     if "youtube.com" in url_or_id and "list=" in url_or_id:
-        return url_or_id.split("list=")[1].split("&")[0]
+        parts = url_or_id.split("list=")
+        if len(parts) > 1:
+            return parts[1].split("&")[0]
     return url_or_id
 
 
@@ -67,7 +81,7 @@ async def get_channel_videos(channel_id: str, sort_by: str = "newest", limit: in
         
         for idx, video in enumerate(videos, 1):
             video_id = video.get('videoId', '')
-            title = video.get('title', {}).get('runs', [{}])[0].get('text', 'N/A')
+            title = get_title_from_runs(video.get('title', {}))
             views = video.get('viewCountText', {}).get('simpleText', 'N/A')
             published = video.get('publishedTimeText', {}).get('simpleText', 'N/A')
             
@@ -113,7 +127,7 @@ async def get_channel_shorts(channel_id: str, limit: int = 30) -> str:
         
         for idx, short in enumerate(shorts, 1):
             video_id = short.get('videoId', '')
-            title = short.get('title', {}).get('runs', [{}])[0].get('text', 'N/A')
+            title = get_title_from_runs(short.get('title', {}))
             views = short.get('viewCountText', {}).get('simpleText', 'N/A')
             
             output += f"## {idx}. {title}\n"
@@ -157,7 +171,7 @@ async def get_channel_streams(channel_id: str, limit: int = 20) -> str:
         
         for idx, stream in enumerate(streams, 1):
             video_id = stream.get('videoId', '')
-            title = stream.get('title', {}).get('runs', [{}])[0].get('text', 'N/A')
+            title = get_title_from_runs(stream.get('title', {}))
             views = stream.get('viewCountText', {}).get('simpleText', 'N/A')
             published = stream.get('publishedTimeText', {}).get('simpleText', 'N/A')
             
@@ -204,7 +218,7 @@ async def get_playlist_items(playlist_id: str, limit: int = 50) -> str:
         
         for idx, video in enumerate(videos, 1):
             video_id = video.get('videoId', '')
-            title = video.get('title', {}).get('runs', [{}])[0].get('text', 'N/A')
+            title = get_title_from_runs(video.get('title', {}))
             
             output += f"{idx}. **{title}**\n"
             output += f"   - ID: `{video_id}`\n"

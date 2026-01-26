@@ -17,9 +17,13 @@ def extract_video_id(url_or_id: str) -> str:
     if "youtube.com" in url_or_id or "youtu.be" in url_or_id:
         # Extract ID from various YouTube URL formats
         if "v=" in url_or_id:
-            return url_or_id.split("v=")[1].split("&")[0]
+            parts = url_or_id.split("v=")
+            if len(parts) > 1:
+                return parts[1].split("&")[0]
         elif "youtu.be/" in url_or_id:
-            return url_or_id.split("youtu.be/")[1].split("?")[0]
+            parts = url_or_id.split("youtu.be/")
+            if len(parts) > 1:
+                return parts[1].split("?")[0]
     return url_or_id
 
 
